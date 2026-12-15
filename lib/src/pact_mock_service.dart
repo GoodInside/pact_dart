@@ -7,7 +7,21 @@ import 'package:pact_dart/src/interaction.dart';
 import 'package:pact_dart/src/bindings/bindings.dart';
 import 'package:pact_dart/src/bindings/constants.dart';
 
+import 'package:pact_dart/gen/library.dart' show PactSpecification;
 import 'package:pact_dart/src/utils/logging.dart';
+
+/// The Pact specification version a [PactMockService] writes.
+///
+/// [v4] is needed for matchers that only exist in V4, such as
+/// [PactMatchers.ArrayContaining].
+enum PactSpecVersion {
+  v3(PactSpecification.PactSpecification_V3),
+  v4(PactSpecification.PactSpecification_V4);
+
+  const PactSpecVersion(this.ffiValue);
+
+  final PactSpecification ffiValue;
+}
 
 class PactMockService {
   int port = 1235;
@@ -18,7 +32,10 @@ class PactMockService {
   List<Interaction> interactions = [];
 
   PactMockService(String consumer, String provider,
-      {String? host, int? port, String logLevelEnv = 'PACT_LOG_LEVEL'}) {
+      {String? host,
+      int? port,
+      String logLevelEnv = 'PACT_LOG_LEVEL',
+      PactSpecVersion specification = PactSpecVersion.v3}) {
     final clogLevelEnv = logLevelEnv.toNativeUtf8().cast<Char>();
 
     try {
@@ -35,6 +52,11 @@ class PactMockService {
     } finally {
       calloc.free(cConsumer);
       calloc.free(cProvider);
+    }
+
+    if (!bindings.pactffi_with_specification(handle, specification.ffiValue)) {
+      throw StateError(
+          'Unable to set the Pact specification to ${specification.name}');
     }
 
     if (port != null) {
