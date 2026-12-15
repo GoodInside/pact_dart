@@ -79,17 +79,19 @@ class PactMockService {
     }
 
     log.info('Starting mock server on $addr');
-    final addrUtf8 = addr.toNativeUtf8().cast<Char>();
+    final hostUtf8 = host.toNativeUtf8().cast<Char>();
+    final transportUtf8 = 'http'.toNativeUtf8().cast<Char>();
 
     try {
-      final portOrStatus = bindings.pactffi_create_mock_server_for_pact(
-          handle, addrUtf8, secure);
+      final portOrStatus = bindings.pactffi_create_mock_server_for_transport(
+          handle, hostUtf8, port, transportUtf8, nullptr);
 
       if (portOrStatus != port) {
         throw PactCreateMockServerError(portOrStatus);
       }
     } finally {
-      calloc.free(addrUtf8);
+      calloc.free(hostUtf8);
+      calloc.free(transportUtf8);
     }
   }
 

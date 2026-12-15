@@ -142,6 +142,9 @@ class PactCreateMockServerError extends Error {
       case -1:
         return 'An invalid handle was received';
 
+      case -2:
+        return 'The transport configuration is not valid JSON';
+
       case -3:
         return 'The mock server could not be started';
 
