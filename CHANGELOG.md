@@ -1,3 +1,9 @@
+## Unreleased
+
+- Start the mock server with `pactffi_create_mock_server_for_transport`, which works with Pact FFI 0.4.x and 0.5.x. `pactffi_create_mock_server_for_pact` was removed in 0.5.
+- Install Pact FFI 0.5.14 by default.
+- Verify the downloaded library against the release's `.sha256` file and a pinned checksum before installing it, and skip the download when the verified library is already installed.
+
 ## 0.9.0
 
 - feat: add support for query parameters

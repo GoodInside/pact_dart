@@ -13,6 +13,7 @@ dependencies:
   logging: ^1.0.1
   http: ">=1.0.0 <10.0.0"
   args: ">=2.0.0 <10.0.0"
+  crypto: ^3.0.0
 
 dev_dependencies:
   ffigen: ">=9.0.1 <22.0.0"

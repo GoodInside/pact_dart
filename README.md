@@ -57,6 +57,10 @@ By default, the `Pact FFI Library` is installed to `/usr/local/lib` on macOS and
 PACT_DART_LIB_DOWNLOAD_PATH=/app/my-other-location dart run pact_dart:install
 ```
 
+### Verification
+
+The installer installs `Pact FFI` 0.5.14 by default and refuses to install a download that does not match both the release's published `.sha256` file and the checksum pinned in `bin/install.dart`. The verified archive is kept next to the library, so running the installer again with the library already in place needs no network. Installing another version with `--version` checks only the release's `.sha256` file and prints a warning, because no checksums are pinned for it.
+
 ### Manual Installation
 
 Download the latest `Pact FFI Library` [libraries] for your OS, and install onto a standard library search path (for example, we suggest: `/usr/local/lib` on OSX/Linux):
