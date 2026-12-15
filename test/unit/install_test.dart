@@ -82,4 +82,25 @@ void main() {
           isFalse);
     });
   });
+
+  group('writeAtomically', () {
+    late Directory directory;
+
+    setUp(() {
+      directory = Directory.systemTemp.createTempSync('pact_install_');
+    });
+
+    tearDown(() => directory.deleteSync(recursive: true));
+
+    test('concurrent writes to the same file all succeed', () async {
+      final target = File(path.join(directory.path, 'lib'));
+      final bytes = utf8.encode('library');
+
+      await Future.wait(
+          List.generate(8, (_) => writeAtomically(target, bytes)));
+
+      expect(target.readAsBytesSync(), bytes);
+      expect(directory.listSync(), hasLength(1));
+    });
+  });
 }

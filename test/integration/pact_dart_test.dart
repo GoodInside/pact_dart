@@ -177,4 +177,33 @@ void main() {
           reason: 'Pact did not respond with expected header');
     });
   });
+
+  group('run', () {
+    test('answers CORS preflight requests the interactions do not cover',
+        () async {
+      pact
+          .newInteraction()
+          .withRequest('GET', '/alligators')
+          .willRespondWith(200);
+
+      pact.run();
+
+      final client = HttpClient();
+      try {
+        final request = await client.openUrl(
+            'OPTIONS', Uri.parse('http://localhost:1235/alligators'));
+        request.headers
+          ..set('Origin', 'http://example.com')
+          ..set('Access-Control-Request-Method', 'GET');
+        final response = await request.close();
+        await response.drain<void>();
+
+        expect(response.statusCode, inInclusiveRange(200, 204));
+        expect(
+            response.headers.value('access-control-allow-origin'), isNotNull);
+      } finally {
+        client.close();
+      }
+    });
+  });
 }

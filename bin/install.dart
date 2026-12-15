@@ -177,12 +177,21 @@ Future<Uint8List> download(Uri uri) async {
 }
 
 /// Writes to a temporary file next to [target] and renames it into place, so
-/// an interrupted write never leaves a partial file at [target].
+/// an interrupted write never leaves a partial file at [target]. Each call
+/// uses its own temporary file, so installers running at the same time do
+/// not consume each other's.
 Future<void> writeAtomically(File target, List<int> bytes) async {
   await target.parent.create(recursive: true);
-  final temporary = File('${target.path}.download');
-  await temporary.writeAsBytes(bytes, flush: true);
-  await temporary.rename(target.path);
+  final temporary = File(
+      '${target.path}.$pid.${DateTime.now().microsecondsSinceEpoch}.download');
+  try {
+    await temporary.writeAsBytes(bytes, flush: true);
+    await temporary.rename(target.path);
+  } finally {
+    if (temporary.existsSync()) {
+      temporary.deleteSync();
+    }
+  }
 }
 
 void main(List<String> args) async {
