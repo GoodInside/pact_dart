@@ -1,5 +1,6 @@
 ## Unreleased
 
+- Add a `specification` option to `PactMockService` (`PactSpecVersion.v3` by default, or `PactSpecVersion.v4`), so V4-only matchers such as `PactMatchers.ArrayContaining` are written into a V4 pact.
 - Start the mock server with `pactffi_create_mock_server_for_transport`, which works with Pact FFI 0.4.x and 0.5.x. `pactffi_create_mock_server_for_pact` was removed in 0.5.
 - Install Pact FFI 0.5.14 by default.
 - Verify the downloaded library against the release's `.sha256` file and a pinned checksum before installing it, and skip the download when the verified library is already installed.

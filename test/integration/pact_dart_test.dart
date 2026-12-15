@@ -206,4 +206,56 @@ void main() {
       }
     });
   });
+
+  group('specification', () {
+    late Directory directory;
+
+    setUp(() {
+      directory = Directory.systemTemp.createTempSync('pact_spec_');
+    });
+
+    tearDown(() => directory.deleteSync(recursive: true));
+
+    Future<Map> writeContract(PactMockService service) async {
+      service
+          .newInteraction()
+          .withRequest('GET', '/alligators')
+          .willRespondWith(200, body: {
+        'alligators': PactMatchers.ArrayContaining([
+          {'name': PactMatchers.EqualTo('Betsy')}
+        ])
+      });
+      service.run();
+      await http.get(Uri.parse('http://localhost:1235/alligators'));
+      service.writePactFile(directory: directory.path, overwrite: true);
+      service.reset();
+
+      return jsonDecode(
+          File('${directory.path}/spec-consumer-spec-provider.json')
+              .readAsStringSync());
+    }
+
+    test('writes Pact V3 by default', () async {
+      final contract = await writeContract(
+          PactMockService('spec-consumer', 'spec-provider'));
+
+      expect(contract['metadata']['pactSpecification']['version'], '3.0.0');
+    });
+
+    test('writes Pact V4 interactions with arrayContains when asked', () async {
+      final contract = await writeContract(PactMockService(
+          'spec-consumer', 'spec-provider',
+          specification: PactSpecVersion.v4));
+
+      expect(contract['metadata']['pactSpecification']['version'], '4.0');
+      final interaction = contract['interactions'].single;
+      expect(interaction['type'], 'Synchronous/HTTP');
+      expect(
+          interaction['response']['body']['contentType'], 'application/json');
+      expect(
+          interaction['response']['matchingRules']['body']['\$.alligators']
+              ['matchers'][0]['match'],
+          'arrayContains');
+    });
+  });
 }
